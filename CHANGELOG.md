@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/gravity-ui/sdk/compare/v2.2.0...v2.2.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* configure trusted publishing ([#38](https://github.com/gravity-ui/sdk/issues/38)) ([fa0ccdd](https://github.com/gravity-ui/sdk/commit/fa0ccddbdd72241ee62b9c6a0b5e6fd04641b934))
+
 ## [2.2.0](https://github.com/gravity-ui/sdk/compare/v2.1.1...v2.2.0) (2026-11-09)
 
 
