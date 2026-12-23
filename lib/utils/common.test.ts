@@ -21,6 +21,13 @@ describe('parseError', () => {
         expect(parseError({status: 429, data})).toMatchObject({status: 429, message: data.message});
     });
 
+    test.each(['', null, undefined])(
+        'keeps the HTTP status for an empty response body (%p)',
+        (data) => {
+            expect(parseError({status: 404, data}).status).toBe(404);
+        },
+    );
+
     test('gateway error without fields', () => {
         expect(parseError({data: {}})).toEqual({
             status: 500,

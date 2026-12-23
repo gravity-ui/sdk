@@ -9,6 +9,9 @@ export function parseError(errorResponse: unknown) {
     let parsedError = {} as GatewayError;
     const response = errorResponse as any;
     const errorData = response?.data;
+    const httpStatus = Object.prototype.hasOwnProperty.call(response ?? {}, 'data')
+        ? response.status ?? 500
+        : 500;
 
     if (errorData) {
         // Properly handle nginx errors
@@ -24,7 +27,7 @@ export function parseError(errorResponse: unknown) {
             };
         } else {
             parsedError = {
-                status: withDefault(errorData.status, response.status ?? 500),
+                status: withDefault(errorData.status, httpStatus),
                 code: withDefault(errorData.code, ErrorCode.SDKRequestError),
                 message: withDefault(errorData.message, 'SDK request error'),
                 details: errorData.details,
@@ -33,7 +36,7 @@ export function parseError(errorResponse: unknown) {
         }
     } else {
         parsedError = {
-            status: 500,
+            status: httpStatus,
             code: ErrorCode.SDKRequestError,
             message: 'SDK request error',
             details: errorResponse as any,
