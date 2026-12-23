@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/gravity-ui/sdk/compare/v2.2.1...v2.2.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* preserve HTTP status when the error payload omits it ([#40](https://github.com/gravity-ui/sdk/issues/40)) ([52f013a](https://github.com/gravity-ui/sdk/commit/52f013a9b4b9583dc4b47e56f998aef4c2e124cd))
+
 ## [2.2.1](https://github.com/gravity-ui/sdk/compare/v2.2.0...v2.2.1) (2026-12-19)
 
 
