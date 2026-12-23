@@ -24,7 +24,7 @@ export function parseError(errorResponse: unknown) {
             };
         } else {
             parsedError = {
-                status: withDefault(errorData.status, 500),
+                status: withDefault(errorData.status, response.status ?? 500),
                 code: withDefault(errorData.code, ErrorCode.SDKRequestError),
                 message: withDefault(errorData.message, 'SDK request error'),
                 details: errorData.details,
