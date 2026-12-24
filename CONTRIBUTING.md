@@ -17,6 +17,10 @@ By adopting the CLA, you state the following:
 
 If you agree with these principles, please read and adopt our CLA. By providing us your contributions, you hereby declare that you have already read and adopt our CLA, and we may freely merge your contributions with our corresponding open source project and use it in further in accordance with terms and conditions of the CLA.
 
+## Local development
+
+The lint tools require Node.js `^22.18.0 || >=24.11.0`. Run `nvm install` in the repository root to get the latest Node.js 22 release used by CI, then run `npm ci`.
+
 ## Provide contributions
 
 If you have already adopted terms and conditions of the CLA, you are able to provide your contributions. When you submit your pull request, please add the following information into it:
