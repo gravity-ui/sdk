@@ -11,41 +11,12 @@ import sdkFactory from './index';
 axios.defaults.adapter = 'http';
 axios.defaults.baseURL = 'http://localhost';
 
-const baseSchema = {
-    root: {
-        rootService: {
-            actions: {
-                getRoot: {
-                    path: () => '/root',
-                    method: 'GET' as const,
-                },
-                getRoot2: {
-                    path: () => '/root',
-                    method: 'GET' as const,
-                },
-            },
-        },
-    },
-    tool: {
-        toolService: {
-            actions: {
-                getTool: {
-                    path: () => '/tool',
-                    method: 'GET' as const,
-                },
-            },
-        },
-    },
-    rootService: {
-        getRoot: {
-            actions: {
-                testOverride: {
-                    path: () => '/testOverride',
-                    method: 'GET' as const,
-                },
-            },
-        },
-    },
+type GetAction = {path: () => string; method: 'GET'};
+
+type TestSchema = {
+    root: {rootService: {actions: {getRoot: GetAction; getRoot2: GetAction}}};
+    tool: {toolService: {actions: {getTool: GetAction}}};
+    rootService: {getRoot: {actions: {testOverride: GetAction}}};
 };
 
 const testIf = (condition: boolean) => (condition ? test : test.skip);
@@ -64,7 +35,7 @@ describe('sdk', () => {
 
     test('correct calls', async () => {
         const scope = nock('http://localhost');
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         let req = sdk.rootService.getRoot();
         scope.post('/api/root/rootService/getRoot').reply(200, 'test');
@@ -92,7 +63,7 @@ describe('sdk', () => {
     test('used through call/apply', async () => {
         const scope = nock('http://localhost');
         const payload = {a: 'test', b: 123};
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         let req = sdk.root.rootService.getRoot.apply(null, [payload]);
         scope.post('/api/root/rootService/getRoot').reply(200, function (_uri, requestBody) {
@@ -128,7 +99,7 @@ describe('sdk', () => {
     test('used through bind', async () => {
         const scope = nock('http://localhost');
         const payload = {a: 'test', b: 123};
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         let req = sdk.root.rootService.getRoot.bind(null)(payload);
         scope.post('/api/root/rootService/getRoot').reply(200, function (_uri, requestBody) {
@@ -157,7 +128,7 @@ describe('sdk', () => {
     test('external calls', async () => {
         let scope = nock('http://localhost');
         const payload = {a: 'test', b: 123};
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         let req = sdk({data: payload});
         scope.post('/api').reply(200, function (_uri, requestBody) {
@@ -189,7 +160,7 @@ describe('sdk', () => {
 
     test('external calls keep axios config without options', async () => {
         const scope = nock('http://localhost', {reqheaders: {'x-custom': 'value'}});
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         const req = sdk({url: '/custom', method: 'GET', headers: {'x-custom': 'value'}});
         scope.get('/custom').reply(200, 'test');
@@ -207,7 +178,7 @@ describe('sdk', () => {
                 calls++;
                 return [503];
             });
-        const sdk = sdkFactory<typeof baseSchema>({
+        const sdk = sdkFactory<TestSchema>({
             axiosConfig: {'axios-retry': {retries: 2}} as AxiosRequestConfig,
         });
 
@@ -217,7 +188,7 @@ describe('sdk', () => {
 
     test('errors calls', async () => {
         const scope = nock('http://localhost');
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         try {
             // @ts-expect-error
@@ -276,7 +247,7 @@ describe('sdk', () => {
 
     test('action memoize', async () => {
         const scope = nock('http://localhost');
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         const reqA = sdk.rootService.getRoot();
         scope.post('/api/root/rootService/getRoot').reply(200, 'test');
@@ -290,8 +261,8 @@ describe('sdk', () => {
     });
 
     test('separate actions memoization for instances', async () => {
-        const sdk1 = sdkFactory<typeof baseSchema>();
-        const sdk2 = sdkFactory<typeof baseSchema>();
+        const sdk1 = sdkFactory<TestSchema>();
+        const sdk2 = sdkFactory<TestSchema>();
 
         expect(typeof sdk1.root.rootService.getRoot).toBe('function');
         expect(typeof sdk2.root.rootService.getRoot).toBe('function');
@@ -302,7 +273,7 @@ describe('sdk', () => {
     });
 
     test('action cancelation: cancel method', async () => {
-        const sdk = sdkFactory<typeof baseSchema>();
+        const sdk = sdkFactory<TestSchema>();
 
         try {
             const req = sdk.rootService.getRoot();
@@ -317,7 +288,7 @@ describe('sdk', () => {
     testIf(typeof AbortController !== 'undefined')(
         'action cancelation: abort controller',
         async () => {
-            const sdk = sdkFactory<typeof baseSchema>();
+            const sdk = sdkFactory<TestSchema>();
             try {
                 const abortController = new AbortController();
                 const req = sdk.rootService.getRoot(undefined, {signal: abortController.signal});
@@ -333,7 +304,7 @@ describe('sdk', () => {
     testIf(typeof AbortController !== 'undefined')(
         'action cancelation: no retries for cancelled requests',
         async () => {
-            const sdk = sdkFactory<typeof baseSchema>();
+            const sdk = sdkFactory<TestSchema>();
             const abortController = new AbortController();
             abortController.abort();
 
@@ -374,7 +345,7 @@ describe('stream', () => {
     });
 
     test('resolves with the body stream before the response ends', async () => {
-        const sdk = sdkFactory<typeof baseSchema>({endpoint});
+        const sdk = sdkFactory<TestSchema>({endpoint});
 
         const stream = await sdk.rootService.getRoot(undefined, {stream: true});
         const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
@@ -386,7 +357,7 @@ describe('stream', () => {
     });
 
     test('parses the gateway error from the stream body', async () => {
-        const sdk = sdkFactory<typeof baseSchema>({endpoint});
+        const sdk = sdkFactory<TestSchema>({endpoint});
 
         await expect(sdk.tool.toolService.getTool(undefined, {stream: true})).rejects.toMatchObject(
             {
@@ -425,7 +396,7 @@ describe('csrf retry', () => {
             .post('/api/root/rootService/getRoot')
             .times(2)
             .reply(replyWithTokenCheck(sent));
-        const sdk = sdkFactory<typeof baseSchema>({csrfToken: 'old', updateCsrfEnabled: true});
+        const sdk = sdkFactory<TestSchema>({csrfToken: 'old', updateCsrfEnabled: true});
 
         expect(await sdk.rootService.getRoot({a: 1})).toBe('ok');
         expect(sent).toEqual([
@@ -440,7 +411,7 @@ describe('csrf retry', () => {
             .post('/api/root/rootService/getRoot')
             .times(2)
             .reply(419, {}, {'x-csrf-token': 'old'});
-        const sdk = sdkFactory<typeof baseSchema>({csrfToken: 'old', updateCsrfEnabled: true});
+        const sdk = sdkFactory<TestSchema>({csrfToken: 'old', updateCsrfEnabled: true});
 
         await expect(sdk.rootService.getRoot()).rejects.toBeDefined();
         scope.done();
@@ -452,7 +423,7 @@ describe('csrf retry', () => {
             .post('/api/root/rootService/getRoot')
             .times(2)
             .reply(replyWithTokenCheck(sent));
-        const sdk = sdkFactory<typeof baseSchema>({
+        const sdk = sdkFactory<TestSchema>({
             csrfToken: 'old',
             updateCsrfEnabled: true,
             axiosInterceptors: [
@@ -507,7 +478,7 @@ describe('axios interceptors', () => {
         const scope = nock('http://localhost')
             .post(url.replace('http://localhost', ''))
             .reply(200, 'test');
-        const sdk = sdkFactory<typeof baseSchema>({
+        const sdk = sdkFactory<TestSchema>({
             endpoint,
             axiosInterceptors: [
                 {scope: 'tool', service: 'toolService', interceptors: createInterceptors(calls)},
@@ -535,7 +506,7 @@ describe('axios interceptors', () => {
     test('applied to base sdk calls by url', async () => {
         const calls: string[] = [];
         const scope = nock('http://localhost').post('/api/root/rootService/getRoot').reply(200);
-        const sdk = sdkFactory<typeof baseSchema>({
+        const sdk = sdkFactory<TestSchema>({
             axiosInterceptors: [{service: 'rootService', interceptors: createInterceptors(calls)}],
         });
 

@@ -6,11 +6,11 @@ function withDefault<T>(value: T | undefined, defaultValue: T) {
 }
 
 export function parseError(errorResponse: unknown) {
-    let parsedError = {} as GatewayError;
+    let parsedError: GatewayError;
     const response = errorResponse as any;
     const errorData = response?.data;
     const httpStatus = Object.prototype.hasOwnProperty.call(response ?? {}, 'data')
-        ? response.status ?? 500
+        ? (response.status ?? 500)
         : 500;
 
     if (errorData) {
