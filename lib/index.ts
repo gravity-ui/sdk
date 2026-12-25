@@ -178,14 +178,14 @@ type SdkAction<TAction> = SdkStreamAction<TAction> &
               options?: SdkActionOptions,
           ) => CancellablePromise<ApiActionResponseType<TAction>>
         : undefined extends ApiActionParams<TAction>
-        ? (
-              params?: ApiActionParams<TAction>,
-              options?: SdkActionOptions,
-          ) => CancellablePromise<ApiActionResponseType<TAction>>
-        : (
-              params: ApiActionParams<TAction>,
-              options?: SdkActionOptions,
-          ) => CancellablePromise<ApiActionResponseType<TAction>>);
+          ? (
+                params?: ApiActionParams<TAction>,
+                options?: SdkActionOptions,
+            ) => CancellablePromise<ApiActionResponseType<TAction>>
+          : (
+                params: ApiActionParams<TAction>,
+                options?: SdkActionOptions,
+            ) => CancellablePromise<ApiActionResponseType<TAction>>);
 
 export type ApiByScope<R extends SchemasByScope> = {
     [scope in keyof R]: ExtendedProperties<R[scope]>;
@@ -211,19 +211,22 @@ export default function sdkFactory<TSchema extends SchemasByScope>(config?: SdkC
     const decorator = sdkConfig.decorator || DEFAULT_DECORATOR;
 
     const axiosInterceptors = sdkConfig.axiosInterceptors
-        ? sdkConfig.axiosInterceptors.reduce((result, item) => {
-              const path = createScopeServicePath(item.service, item.scope);
-              const interceptors = Array.isArray(item.interceptors)
-                  ? item.interceptors
-                  : [item.interceptors];
+        ? sdkConfig.axiosInterceptors.reduce(
+              (result, item) => {
+                  const path = createScopeServicePath(item.service, item.scope);
+                  const interceptors = Array.isArray(item.interceptors)
+                      ? item.interceptors
+                      : [item.interceptors];
 
-              if (!result[path]) {
-                  result[path] = [];
-              }
-              result[path].push(...interceptors);
+                  if (!result[path]) {
+                      result[path] = [];
+                  }
+                  result[path].push(...interceptors);
 
-              return result;
-          }, {} as Record<string, AxiosInterceptors[]>)
+                  return result;
+              },
+              {} as Record<string, AxiosInterceptors[]>,
+          )
         : undefined;
 
     const api = new Api(

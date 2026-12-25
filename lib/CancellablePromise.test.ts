@@ -50,13 +50,9 @@ describe('all', function () {
             new CancellablePromise(Promise.reject('some reason')),
         ];
 
-        try {
-            const result = await CancellablePromise.allSettled(promises);
-
-            expect(result).toStrictEqual([
-                {status: 'fulfilled', value: 'some value'},
-                {status: 'rejected', reason: 'some reason'},
-            ]);
-        } catch (error) {}
+        await expect(CancellablePromise.allSettled(promises)).resolves.toStrictEqual([
+            {status: 'fulfilled', value: 'some value'},
+            {status: 'rejected', reason: 'some reason'},
+        ]);
     });
 });
